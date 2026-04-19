@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Temporizador: Alabanza y Adoración</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+    <div class="container">
+        <div id="label">ALABANZA</div>
+        <div id="timer">25:00</div>
+        
+        <div class="controls">
+            <button onclick="startTimer()">Iniciar</button>
+            <button onclick="pauseTimer()">Pausar</button>
+            <button class="btn-stop" onclick="resetTimer()">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 1500;
+        let timerId = null;
+        let isPhaseOne = true;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timer');
+        const labelDisplay = document.getElementById('label');
+
+        function updateDisplay(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            // Uso de comillas invertidas para que funcione la variable
+            timerDisplay.textContent = mins.toString().padStart(2, '0')+":"+secs.toString().padStart(2, '0');
+            
+            if (mins >= 10) document.body.style.setProperty('--bg-color', '#2e7d32');
+            else if (mins >= 5) document.body.style.setProperty('--bg-color', '#fbc02d');
+            else if (mins >= 2) document.body.style.setProperty('--bg-color', '#f57c00');
+            else document.body.style.setProperty('--bg-color', '#d32f2f');
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            timerDisplay.classList.add('heartbeat');
+            labelDisplay.textContent = isPhaseOne ? "ALABANZA" : "ADORACIÓN";
+
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateDisplay(timeLeft);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    isRunning = false;
+                    isPhaseOne = !isPhaseOne;
+                    alert("¡Cambio de fase!");
+                    timeLeft = isPhaseOne ? 1500 : 900;
+                    labelDisplay.textContent = isPhaseOne ? "ALABANZA" : "ADORACIÓN";
+                    updateDisplay(timeLeft);
+                    timerDisplay.classList.remove('heartbeat');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerId);
+            isRunning = false;
+            timerDisplay.classList.remove('heartbeat');
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            isRunning = false;
+            isPhaseOne = true;
+            timeLeft = 1500;
+            updateDisplay(timeLeft);
+            //timerDisplay.classList.remove('heartbeat');
+            labelDisplay.textContent = "ALABANZA";
+            document.body.style.setProperty('--bg-color', '#2e7d32');
+        }
+    </script>
+</body>
+</html>
